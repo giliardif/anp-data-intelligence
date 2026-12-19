@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d182a">
+  <meta name="description" content="ANP Data Intelligence: projeto de engenharia de dados de Giliardi Freitas. Explore preços de combustíveis, regiões e a arquitetura do pipeline.">
+  <title>ANP Data Intelligence | Giliardi Freitas</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script><script src="analytics.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15l4-5 4 2 5-7"/></symbol>
+<symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM3 13l9 5 9-5M3 18l9 5 9-5"/></symbol>
+<symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 21V4h11v17M2 21h14M6 7h5v5H6zM14 12h3v5c0 3 4 3 4 0V8l-4-4M18 5v4h3"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="m3 3 9 0 9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 10l3-7h14l3 7M2 10c0 3 5 3 5 0 0 3 5 3 5 0 0 3 5 3 5 0 0 3 5 3 5 0M9 21v-7h6v7"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M8 17c0-4-4-4-4-9a8 8 0 0 1 16 0c0 5-4 5-4 9zM8 20h8M10 23h4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></symbol>
+</defs></svg>
+<div class="shell">
+<aside class="sidebar" aria-label="Navegação principal">
+<a class="brand" href="#overview" aria-label="ANP Data Intelligence, início"><img src="assets/mark.svg" alt="" width="45" height="45"><span><strong>ANP</strong><small>DATA INTELLIGENCE</small></span></a>
+<nav>
+<button class="nav-item active" data-view="overview" aria-current="page"><svg><use href="#i-home"/></svg><span>Visão geral</span></button>
+<button class="nav-item" data-view="regional"><svg><use href="#i-map"/></svg><span>Análise regional</span></button>
+<button class="nav-item" data-view="history"><svg><use href="#i-chart"/></svg><span>Histórico</span></button>
+<button class="nav-item" data-view="data"><svg><use href="#i-data"/></svg><span>Dados detalhados</span></button>
+<div class="nav-divider"></div>
+<button class="nav-item" data-view="architecture"><svg><use href="#i-layers"/></svg><span>Arquitetura do pipeline</span></button>
+</nav>
+<div class="sidebar-note"><span class="eyebrow">DO DADO À DECISÃO</span><p>Dados públicos.<br>Novas perspectivas.</p></div>
+<div class="author"><span class="avatar">GF</span><div><strong>Giliardi Freitas</strong><small>Projeto de engenharia<br>de dados</small></div></div>
+</aside>
+<main id="main" tabindex="-1" data-view="overview">
+<header class="page-header"><div><div class="eyebrow">ANÁLISE DE COMBUSTÍVEIS</div><h1 id="page-title">Visão geral do mercado</h1><p id="page-description">Explore preços, diferenças regionais e tendências.</p></div><div class="header-actions"><span id="source-badge" class="badge">Carregando dados…</span><button class="button" id="export" disabled><svg><use href="#i-down"/></svg>Exportar página CSV</button></div></header>
+<section id="filters" class="filters" aria-label="Filtros de análise">
+<label class="product-field">Produto<select id="product" aria-label="Produto"></select></label>
+<label>Região<select id="region" aria-label="Região"><option value="">Brasil</option></select></label>
+<label>Estado<select id="state" aria-label="Estado"><option value="">Todos</option></select></label>
+<fieldset class="period"><legend>Período</legend><div><input type="date" id="start" aria-label="Data inicial"><span>até</span><input type="date" id="end" aria-label="Data final"></div></fieldset>
+<button class="button clear" id="clear">Limpar</button>
+</section>
+<div id="notice" role="status" aria-live="polite" class="notice">Preparando a análise…</div>
+<section id="analytics" aria-label="Análise de preços" aria-busy="true">
+<div class="metrics">
+<article class="metric primary"><div class="metric-icon"><svg><use href="#i-fuel"/></svg></div><div><h2>Preço médio</h2><strong id="kpi-mean">—</strong><div class="metric-note"><span id="kpi-change">—</span><span id="comparison-label">vs. período anterior</span></div></div></article>
+<article class="metric"><div class="metric-icon blue"><svg><use href="#i-tag"/></svg></div><div><h2>Menor preço</h2><strong id="kpi-min">—</strong><small>no período selecionado</small></div></article>
+<article class="metric"><div class="metric-icon blue"><svg><use href="#i-chart"/></svg></div><div><h2>Maior preço</h2><strong id="kpi-max">—</strong><small>no período selecionado</small></div></article>
+<article class="metric"><div class="metric-icon blue"><svg><use href="#i-store"/></svg></div><div><h2>Postos na amostra</h2><strong id="kpi-stations">—</strong><small>estabelecimentos distintos</small></div></article>
+</div>
+<div class="dashboard-grid">
+<article class="panel trend"><div class="panel-heading"><div><h2>Evolução do preço médio</h2><p class="context-label">—</p></div><span class="chip">Semanal</span></div><div id="line-chart" class="chart"></div><p class="chart-note">Média por semana de coleta. As semanas nas bordas do período podem ser parciais.</p></article>
+<article class="panel map-panel"><div class="panel-heading"><div><h2>Preços pelo Brasil</h2><p class="context-label">—</p></div><button class="text-button" id="reset-map" title="Remover filtro de estado">Todos os estados</button></div><div class="map-layout"><div id="map" class="map-container"></div><div class="map-legend"><span id="map-high">—</span><div></div><span id="map-low">—</span><small>Sem dados <i></i></small></div></div><p id="map-caption" class="chart-note">Selecione um estado no mapa para filtrar.</p></article>
+<article class="panel ranking"><div class="panel-heading"><div><h2>Comparativo por estado</h2><p id="ranking-note">Médias do período selecionado</p></div><span id="national" class="chip">Brasil: —</span></div><div id="state-bars" class="bars"></div></article>
+<article class="panel insight"><div class="insight-title"><span class="metric-icon small"><svg><use href="#i-bulb"/></svg></span><h2>Leitura dos dados</h2></div><p id="insight-main" class="insight-lead">Carregando…</p><p id="insight-body">Compare o mesmo combustível no mesmo período para entender as diferenças entre estados.</p><div class="insight-foot" id="insight-foot">As médias refletem apenas a amostra disponível.</div></article>
+</div>
+</section>
+<section id="data-view" class="panel data-panel" hidden><div class="panel-heading"><div><h2>Dados da seleção</h2><p id="table-count">—</p></div><span class="chip">20 por página</span></div><div class="table-wrap"><table><caption class="sr-only">Observações de preços filtradas</caption><thead><tr><th>Data</th><th>UF</th><th>Município</th><th>Produto</th><th>Bandeira</th><th>Preço</th></tr></thead><tbody id="records"></tbody></table></div><div class="pagination"><button class="button" id="previous">Anterior</button><span id="page-label">Página 1</span><button class="button" id="next">Próxima</button></div></section>
+<section id="architecture-view" hidden>
+<div class="architecture-intro"><span class="badge neutral">ARQUITETURA DO PROJETO</span><h2>Do dado público à informação.</h2><p>Uma solução de ponta a ponta: coleta em Python, tratamento, modelo dimensional e consulta pelo dashboard. Explore cada etapa.</p></div>
+<div class="pipeline" id="pipeline"></div><article class="panel stage-detail" id="stage-detail" aria-live="polite"></article>
+<div class="architecture-bottom"><article class="panel"><h2>Modelo dimensional</h2><div class="star-model"><span>dim_tempo</span><span>dim_localidade</span><strong>fato_preco</strong><span>dim_produto</span><span>dim_revenda</span></div><p class="chart-note">Cada fato relaciona data, localidade, produto e revenda. A chave única evita duplicar a mesma observação.</p></article><article class="panel"><h2>Engenharia aplicada</h2><ul class="feature-list"><li>Validação de preços, datas e campos essenciais</li><li>Persistência em PostgreSQL com SQLAlchemy</li><li>API FastAPI com filtros e paginação</li><li>HTML, CSS e JavaScript sem framework</li><li>Testes locais e integração contínua no GitHub</li></ul><a class="button repo-link" href="https://github.com/giliardif/anp-data-intelligence" target="_blank" rel="noopener noreferrer"><svg><use href="#i-code"/></svg>Explorar o código</a></article></div>
+</section>
+<footer class="footer"><span id="source-note">Demonstração do projeto · dados simulados</span><span>ANP Data Intelligence <span class="separator">/</span> Giliardi Freitas</span></footer>
+</main></div>
+</body></html>

@@ -1,0 +1,1 @@
+{"name":"anp-data-intelligence","version":"1.0.0","private":true,"scripts":{"dev":"python3 scripts/serve_frontend.py","test":"node --test tests/frontend.test.cjs","check":"node --check frontend/app.js && node --check frontend/analytics.js"}}
