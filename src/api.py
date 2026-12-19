@@ -7,27 +7,59 @@ Endpoints principais:
 - GET /produtos               -> lista produtos disponíveis
 """
 import os
+from contextlib import asynccontextmanager
 from datetime import date
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
-from sqlalchemy import create_engine, func
+from sqlalchemy import create_engine, func, text
 from sqlalchemy.orm import sessionmaker
 
 import config  # Load .env before reading DATABASE_URL.
 
-from models import DimTempo, DimLocalidade, DimProduto, DimRevenda, FatoPreco
+from models import Base, DimTempo, DimLocalidade, DimProduto, DimRevenda, FatoPreco
 
 DATABASE_URL = config.database_url()
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine)
+
+@asynccontextmanager
+async def lifespan(app):
+    if os.getenv("AUTO_CREATE_SCHEMA", "false").lower() == "true":
+        Base.metadata.create_all(engine)
+    yield
+    engine.dispose()
+
 
 app = FastAPI(
     title="ANP Preços de Combustíveis API",
     description="API de consulta aos dados tratados da Série Histórica de Preços da ANP",
-    version="0.1.0",
+    version="1.0.0",
+    lifespan=lifespan,
 )
+
+
+from fastapi.middleware.cors import CORSMiddleware
+allowed_origins = [value.strip() for value in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if value.strip()]
+if allowed_origins:
+    app.add_middleware(CORSMiddleware, allow_origins=allowed_origins,
+                       allow_credentials=False, allow_methods=["GET"], allow_headers=["Accept"])
+
+
+@app.get("/health/live")
+def live():
+    return {"status": "ok"}
+
+
+@app.get("/health/ready")
+def ready():
+    try:
+        with SessionLocal() as session:
+            session.execute(text("SELECT 1"))
+        return {"status": "ready"}
+    except Exception:
+        raise HTTPException(503, "Banco de dados indisponível")
 
 
 @app.get("/")

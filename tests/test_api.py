@@ -99,3 +99,14 @@ def test_dashboard_rejects_invalid_period_and_mixed_units(client):
     result = client.get(path + '&unidade=R%24%2Flitro')
     assert result.status_code == 200
     assert result.json()['summary']['count'] == 1
+
+
+def test_health_checks_database_without_exposing_connection_details(client, monkeypatch):
+    assert client.get('/health/live').json() == {'status': 'ok'}
+    assert client.get('/health/ready').json() == {'status': 'ready'}
+    def broken():
+        raise RuntimeError('sensitive connection error')
+    monkeypatch.setattr(api, 'SessionLocal', broken)
+    result = client.get('/health/ready')
+    assert result.status_code == 503
+    assert 'sensitive' not in result.text
