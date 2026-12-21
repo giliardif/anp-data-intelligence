@@ -30,6 +30,17 @@
 <div class="report-brand"><h1>ANP DATA INTELLIGENCE</h1><p>Panorama dos preços de combustíveis</p></div>
 <div class="report-author"><span>Projeto de <strong>Giliardi Freitas</strong></span><span id="source-badge" class="badge">Carregando dados…</span></div>
 </header>
+<div class="workspace-layout" id="workspace-layout">
+<aside class="navigation-shell" aria-label="Navegação do relatório">
+<button class="nav-toggle" id="nav-toggle" aria-controls="report-navigation" aria-expanded="true"><svg aria-hidden="true"><use href="#i-menu"/></svg><span class="nav-toggle-label">Recolher menu</span></button>
+<nav class="report-navigation" id="report-navigation" aria-label="Páginas do relatório">
+<button class="nav-item active" data-view="overview" title="Visão geral" aria-current="page"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Visão geral</span></button>
+<button class="nav-item" data-view="prices" title="Preços"><svg aria-hidden="true"><use href="#i-tag"/></svg><span>Preços</span></button>
+<button class="nav-item" data-view="regional" title="Análise regional"><svg aria-hidden="true"><use href="#i-map"/></svg><span>Análise regional</span></button>
+<button class="nav-item" data-view="history" title="Histórico"><svg aria-hidden="true"><use href="#i-chart"/></svg><span>Histórico</span></button>
+<button class="nav-item" data-view="data" title="Dados"><svg aria-hidden="true"><use href="#i-data"/></svg><span>Dados</span></button>
+<button class="nav-item" data-view="architecture" title="Pipeline"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Pipeline</span></button>
+</nav></aside>
 <main id="main" tabindex="-1" data-view="overview">
 <div class="context-bar"><div class="page-heading"><svg aria-hidden="true"><use href="#i-chart"/></svg><h2 id="page-title">Visão geral</h2><span class="context-divider">|</span><span id="selection-context">Preparando seleção…</span></div><button class="button export" id="export" disabled><svg><use href="#i-down"/></svg>Exportar página CSV</button></div>
 <p id="page-description" class="sr-only">Explore preços, diferenças regionais e tendências.</p>
@@ -73,14 +84,8 @@
 <div class="color-reference"><i></i><i></i><i></i><span>Cores inspiradas na ANP</span></div>
 </details></aside>
 </div>
-<nav class="report-tabs" aria-label="Páginas do relatório">
-<button class="nav-item active" data-view="overview" aria-current="page">Visão geral</button>
-<button class="nav-item" data-view="prices">Preços</button>
-<button class="nav-item" data-view="regional">Análise regional</button>
-<button class="nav-item" data-view="history">Histórico</button>
-<button class="nav-item" data-view="data">Dados</button>
-<button class="nav-item" data-view="architecture">Pipeline</button>
-</nav>
+
 <footer class="footer"><span>Projeto independente de Giliardi Freitas</span><span id="source-note">Demonstração · dados simulados</span></footer>
-</main></div>
+</main></div></div>
 </body></html>
+

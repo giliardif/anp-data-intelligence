@@ -26,7 +26,7 @@ A API deve ser publicada com as proteções e a infraestrutura adequadas ao ambi
 - Tabela com 20 registros por página. A exportação CSV contém **somente a página atual**.
 - Mapa selecionável pelo teclado ou toque; estados sem dados têm cor neutra.
 - Estado vazio, erro de consulta, paginação, escape de texto e neutralização de fórmulas no CSV.
-- Layout responsivo com navegação horizontal e cartões em duas colunas no celular.
+- Layout responsivo com navegação lateral recolhível e cartões em duas colunas no celular.
 
 ## API
 
@@ -66,7 +66,7 @@ transbordamento horizontal da página, inclusive na visualização de dados.
 ## Visual de relatório aprovado em 20/12/2026
 
 Nova composição inspirada em relatórios Power BI: cabeçalho verde, canvas claro,
-filtros à direita e abas inferiores (Visão geral, Preços, Análise regional,
+filtros à direita e menu lateral recolhível (Visão geral, Preços, Análise regional,
 Histórico, Dados e Pipeline). No celular, o painel de filtros começa recolhido.
 
 Os tons verde, azul e amarelo são aproximações digitais inspiradas na marca,
@@ -80,6 +80,19 @@ seleciona sua UF, evitando homônimos de estados diferentes. A referência nacio
 mantém o combustível/unidade e a bandeira, sem o recorte geográfico.
 A demonstração continua sintética, agora com nomes de capitais em todas as UFs.
 
-Conferidos no navegador: filtro combinado município/bandeira, limpeza, abas,
+Conferidos no navegador: filtro combinado município/bandeira, limpeza, páginas,
 tabela e layout móvel de 390 px (375 px úteis), sem transbordamento horizontal
 da página. Os testes de API e cálculos JavaScript também foram executados.
+
+
+## Navegação lateral aprovada
+
+Menu à esquerda com ícones e seis páginas, sem abas inferiores. O botão permite
+recolher o menu no computador, preservando nomes acessíveis e tooltips. Até 950 px,
+o menu começa fechado e abre acima do relatório; escolher uma página o recolhe.
+Escape fecha o menu móvel e devolve o foco ao botão. A mudança de tamanho também
+preserva o foco quando o menu é ocultado.
+
+Validado no navegador: menu expandido/recolhido no computador, página Dados,
+abertura/fechamento e Escape no celular de 390 px (375 px úteis), sem
+transbordamento horizontal na visão geral e na tabela. Check JS e 7 testes passaram.
