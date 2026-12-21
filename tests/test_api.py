@@ -110,3 +110,27 @@ def test_health_checks_database_without_exposing_connection_details(client, monk
     result = client.get('/health/ready')
     assert result.status_code == 503
     assert 'sensitive' not in result.text
+
+
+
+def test_dashboard_city_and_brand_filters_and_metadata(client):
+    with api.SessionLocal() as session:
+        station = session.query(DimRevenda).first()
+        station.bandeira = 'Marca A'
+        other = DimRevenda(cnpj='00987654000122', razao_social='Posto B', bandeira='Marca B')
+        city = DimLocalidade(regiao='NE', estado='PE', municipio='Olinda')
+        session.add_all([other, city])
+        session.flush()
+        original = session.query(FatoPreco).first()
+        session.add(FatoPreco(tempo_id=original.tempo_id, localidade_id=city.id,
+                             produto_id=original.produto_id, revenda_id=other.id, preco_venda=9))
+        session.commit()
+    metadata = client.get('/dashboard/metadata').json()
+    assert metadata['bandeiras'] == ['Marca A', 'Marca B']
+    assert {'nome': 'Olinda', 'estado': 'PE'} in metadata['municipios']
+    result = client.get('/dashboard', params={'produto': 'Gasolina', 'data_inicio': '2026-09-01',
+        'data_fim': '2026-09-03', 'municipio': 'Recife', 'bandeira': 'Marca A'}).json()
+    assert result['summary']['count'] == 3
+    assert result['summary']['mean'] == pytest.approx(6.2)
+    assert result['summary']['national'] == pytest.approx(6.2)
+    assert all(r['city'] == 'Recife' and r['brand'] == 'Marca A' for r in result['records'])

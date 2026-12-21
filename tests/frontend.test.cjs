@@ -15,3 +15,14 @@ test('empty data is represented as null, not a zero price',()=>{const result=agg
 test('rejects inverted dates and calculates UTC week boundary',()=>{assert.throws(()=>aggregate(data,{...filter,start:'2026-10-01'}));assert.equal(monday('2026-09-06'),'2026-08-31');});
 test('metadata keeps product units and available range',()=>{assert.equal(metadata(data).data_fim,'2026-09-03');assert.equal(metadata(data).produtos[1].unidade,'R$/13kg');});
 test('CSV quotes values and neutralizes spreadsheet formulas',()=>{const result=csv([{date:'2026-09-01',uf:'PE',city:'=CMD()',product:'Gasolina',brand:'A;"B',price:6,unit:'R$/litro'}]);assert.ok(result.startsWith('\uFEFF'));assert.ok(result.includes("\"'=CMD()\""));assert.ok(result.includes('"A;""B"'));});
+
+test('city and brand filters retain a comparable national reference',()=>{
+ const extended={...data,rows:[...data.rows,['2026-09-02','PE','NE','Olinda',0,'PE-2',9,'Outra marca']]};
+ const result=aggregate(extended,{...filter,city:'Recife',brand:'Marca'});
+ assert.equal(result.summary.count,2);
+ assert.equal(result.summary.mean,6.5);
+ assert.equal(result.summary.national,7);
+ assert.ok(result.records.every(r=>r.city==='Recife'&&r.brand==='Marca'));
+ assert.ok(metadata(extended).municipios.some(c=>c.nome==='Olinda'&&c.estado==='PE'));
+ assert.deepEqual(metadata(extended).bandeiras,['Marca','Outra marca']);
+});

@@ -61,3 +61,25 @@ FastAPI e use `/app/` na mesma origem ou configure um proxy HTTPS na hospedagem.
 Conferidos filtros de produto/UF, limpeza de filtros, navegação, paginação
 e telas de arquitetura. Layout de 390 px (375 px úteis com scrollbar) sem
 transbordamento horizontal da página, inclusive na visualização de dados.
+
+
+## Visual de relatório aprovado em 20/12/2026
+
+Nova composição inspirada em relatórios Power BI: cabeçalho verde, canvas claro,
+filtros à direita e abas inferiores (Visão geral, Preços, Análise regional,
+Histórico, Dados e Pipeline). No celular, o painel de filtros começa recolhido.
+
+Os tons verde, azul e amarelo são aproximações digitais inspiradas na marca,
+não uma declaração de conformidade integral com um manual institucional.
+A logomarca de referência vem do arquivo público oficial:
+https://www.gov.br/observatorio/pt-br/assuntos/noticias/anp0912.png
+O rodapé identifica o projeto independente de Giliardi Freitas.
+
+Município e bandeira filtram demonstração e API. Selecionar um município também
+seleciona sua UF, evitando homônimos de estados diferentes. A referência nacional
+mantém o combustível/unidade e a bandeira, sem o recorte geográfico.
+A demonstração continua sintética, agora com nomes de capitais em todas as UFs.
+
+Conferidos no navegador: filtro combinado município/bandeira, limpeza, abas,
+tabela e layout móvel de 390 px (375 px úteis), sem transbordamento horizontal
+da página. Os testes de API e cálculos JavaScript também foram executados.

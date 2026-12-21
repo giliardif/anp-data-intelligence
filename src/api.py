@@ -168,13 +168,15 @@ def dashboard_data(
     data_fim: date = Query(...),
     unidade: Optional[str] = None,
     estado: Optional[str] = None,
+    municipio: Optional[str] = None,
+    bandeira: Optional[str] = None,
     regiao: Optional[str] = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
     from analytics import dashboard
     with SessionLocal() as session:
-        return dashboard(session, produto, unidade, regiao, estado, data_inicio, data_fim, page, page_size)
+        return dashboard(session, produto, unidade, regiao, estado, data_inicio, data_fim, page, page_size, municipio=municipio, bandeira=bandeira)
 
 
 @app.get("/app/config.js", include_in_schema=False)
@@ -187,3 +189,4 @@ def frontend_runtime_config():
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 app.mount("/app", StaticFiles(directory=Path(__file__).resolve().parents[1] / "frontend", html=True), name="frontend")
+

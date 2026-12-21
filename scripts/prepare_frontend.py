@@ -33,7 +33,7 @@ for feature in geo['features']:
 regions={
 'Norte':'AC AP AM PA RO RR TO', 'Nordeste':'AL BA CE MA PB PE PI RN SE',
 'Centro-Oeste':'DF GO MT MS', 'Sudeste':'ES MG RJ SP', 'Sul':'PR RS SC'}
-cities={'PE':'Recife','PB':'João Pessoa','RN':'Natal','SP':'São Paulo','RJ':'Rio de Janeiro','BA':'Salvador','MG':'Belo Horizonte','DF':'Brasília'}
+cities={'AC': 'Rio Branco', 'AL': 'Maceió', 'AP': 'Macapá', 'AM': 'Manaus', 'BA': 'Salvador', 'CE': 'Fortaleza', 'DF': 'Brasília', 'ES': 'Vitória', 'GO': 'Goiânia', 'MA': 'São Luís', 'MT': 'Cuiabá', 'MS': 'Campo Grande', 'MG': 'Belo Horizonte', 'PA': 'Belém', 'PB': 'João Pessoa', 'PR': 'Curitiba', 'PE': 'Recife', 'PI': 'Teresina', 'RJ': 'Rio de Janeiro', 'RN': 'Natal', 'RS': 'Porto Alegre', 'RO': 'Porto Velho', 'RR': 'Boa Vista', 'SC': 'Florianópolis', 'SP': 'São Paulo', 'SE': 'Aracaju', 'TO': 'Palmas'}
 products=[('Gasolina comum',6.29),('Etanol hidratado',4.39),('Diesel S10',6.15),('Gasolina aditivada',6.49)]
 rows=[]
 for i, feature in enumerate(sorted(geo['features'], key=lambda f:f['properties']['sigla'])):
@@ -46,3 +46,4 @@ for i, feature in enumerate(sorted(geo['features'], key=lambda f:f['properties']
                 rows.append([day,uf,region,cities.get(uf,feature['properties']['name']),pi,f'{uf}-{station}',round(price,3),['Ipiranga','Shell','Bandeira branca','Vibra'][station]])
 (OUT/'demo.json').write_text(json.dumps({'simulated':True,'products':[{'nome':p,'unidade':'R$/litro'} for p,_ in products], 'rows':rows},ensure_ascii=False,separators=(',',':')))
 print(f'Demo: {len(rows)} synthetic observations. Map: {len(paths)} states.')
+
