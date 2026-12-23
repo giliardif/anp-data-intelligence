@@ -50,8 +50,11 @@ Após a API estar live e o banco ter dados válidos, definir `apiBase` em
 o hostname. CORS inclui as duas URLs estáveis da Vercel. O painel permanece
 em demonstração identificada enquanto a integração não for validada.
 
-API: `requirements-api.txt`, sem instalar Streamlit, pandas ou Parquet.
-ETL: `requirements-etl.txt`, executado de forma independente. Nenhum agendamento
+O build instala `requirements-api.txt` e `requirements-etl.txt` e executa
+`scripts/bootstrap_database.py`: cria tabelas ausentes e importa dados apenas
+se não houver observações. Uma base preenchida é preservada. A primeira carga
+é uma etapa de build, antes de ativar a API; falhas impedem o deploy.
+O processo HTTP inicia somente o FastAPI. Coletas posteriores são independentes. Nenhum agendamento
 pago está configurado. A API free pode suspender por inatividade e o Neon pode
 suspender processamento conforme o plano; o primeiro acesso pode levar mais tempo.
 Não manter os serviços artificialmente ativos para esta demonstração.
@@ -62,6 +65,7 @@ histórico, medir o espaço antes e acompanhar as cotas do plano gratuito.
 
 ## Estado
 
-A configuração para Neon está preparada no código. A criação do projeto,
-a carga em PostgreSQL e a publicação dependem de acesso à conta Neon.
-Este documento descreve a implantação prevista e não comprova recursos criados.
+Projeto Neon criado: `dry-hall-14624669`, organização Giliardi no plano Free,
+região AWS Oregon, PostgreSQL 16, banco `anp_pipeline`, branch `production`.
+As credenciais ficam em variáveis protegidas. A carga e a publicação devem
+ser verificadas pelos endpoints antes de serem consideradas concluídas.
