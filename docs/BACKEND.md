@@ -66,5 +66,6 @@ dentro de uma requisição da API free.
   linhas lidas e válidas no modo de validação sem banco.
 - Carga integral em SQLite de validação: 90.998 observações inseridas e
   consulta HTTP do dashboard com retorno 200, incluindo filtro de Pernambuco.
-- A verificação em SQLite não substitui a homologação com PostgreSQL no Neon.
+- Homologação no Neon Free concluída: 90.998 observações, 9.376 revendas,
+  banco com aproximadamente 22 MB e consulta do dashboard respondendo 200.
 - Nenhum banco, serviço ou agendamento pago é criado por esses comandos.

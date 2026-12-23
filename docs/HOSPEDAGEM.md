@@ -47,8 +47,8 @@ mudanças futuras de colunas precisam de migrações.
 
 Após a API estar live e o banco ter dados válidos, definir `apiBase` em
 `frontend/config.js` com a URL HTTPS exata retornada pelo Render. Não presumir
-o hostname. CORS inclui as duas URLs estáveis da Vercel. O painel permanece
-em demonstração identificada enquanto a integração não for validada.
+o hostname. CORS inclui as duas URLs estáveis da Vercel. A configuração publicada aponta para `https://anp-api.onrender.com`.
+A demonstração local pode ser ativada configurando `apiBase` como string vazia.
 
 O build instala `requirements-api.txt` e `requirements-etl.txt` e executa
 `scripts/bootstrap_database.py`: cria tabelas ausentes e importa dados apenas
@@ -67,5 +67,18 @@ histórico, medir o espaço antes e acompanhar as cotas do plano gratuito.
 
 Projeto Neon criado: `dry-hall-14624669`, organização Giliardi no plano Free,
 região AWS Oregon, PostgreSQL 16, banco `anp_pipeline`, branch `production`.
-As credenciais ficam em variáveis protegidas. A carga e a publicação devem
-ser verificadas pelos endpoints antes de serem consideradas concluídas.
+Serviço Render Free: `srv-dclhtnrtqb8s73dkeu2g`, URL https://anp-api.onrender.com.
+A API atualmente acompanha a branch `feat/backend-real-data`; o frontend da
+Vercel acompanha `main`. O Blueprint declara `main` para futuras implantações.
+Mudanças posteriores do backend precisam ser publicadas na branch do serviço
+ou ter sua configuração de branch atualizada no Render.
+
+Validação em 22/12/2026: deploy `dep-dclhtobtqb8s73dkev5g` live; primeira
+carga completed com 90.998 observações, 9.376 revendas, datas de 02 a 30/11/2026,
+tamanho total do banco de aproximadamente 22 MB. Endpoints de saúde, status,
+metadados e dashboard responderam 200; filtro de Pernambuco e CORS da Vercel
+foram verificados. O dashboard conectado também está em https://anp-api.onrender.com/app/.
+
+As credenciais ficam em variáveis privadas, com autorização explícita para a
+conexão Neon–Render. Não estão disponíveis no frontend ou no repositório.
+Coletas periódicas e acionamento pelo painel ainda não estão configurados.
