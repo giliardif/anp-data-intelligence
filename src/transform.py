@@ -37,9 +37,20 @@ COLUNAS_RENOMEADAS = {
 
 def load_raw_csv(path: Path) -> pd.DataFrame:
     """Lê o CSV bruto. A ANP costuma usar ';' como separador e vírgula decimal."""
-    df = pd.read_csv(path, sep=";", encoding="latin1", decimal=",", dtype={"CNPJ da Revenda": "string"})
+    df = pd.read_csv(path, sep=";", encoding="utf-8-sig" if _prefix(path) == b"\xef\xbb\xbf" else "latin1", decimal=",", dtype={"CNPJ da Revenda": "string"})
     logger.info(f"CSV bruto carregado: {len(df)} linhas, {len(df.columns)} colunas")
     return df
+
+
+def _prefix(path):
+    with path.open("rb") as source:
+        return source.read(3)
+
+
+def iter_raw_csv(path: Path, chunksize: int = 10000):
+    """Bound memory usage when importing an entire monthly release."""
+    yield from pd.read_csv(path, sep=";", encoding="utf-8-sig" if _prefix(path) == b"\xef\xbb\xbf" else "latin1",
+                           decimal=",", dtype={"CNPJ da Revenda": "string"}, chunksize=chunksize)
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
@@ -82,7 +93,12 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     if "cnpj" in df:
         df["cnpj"] = df["cnpj"].astype(str).str.strip()
 
-    df = df.drop_duplicates()
+    for col in ("regiao", "bandeira", "unidade_medida"):
+        if col in df:
+            df[col] = df[col].astype("string").str.strip().replace("", pd.NA)
+    # CNPJ formatting changed in ANP files: punctuation must not create a new station.
+    df["cnpj"] = df["cnpj"].str.replace(r"[./-]", "", regex=True)
+    df = df.drop_duplicates(subset=["data_coleta", "estado", "municipio", "produto", "cnpj"], keep="first")
     logger.info(f"DataFrame final: {len(df)} linhas")
     return df
 

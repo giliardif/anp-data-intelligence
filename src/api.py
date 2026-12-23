@@ -12,12 +12,12 @@ from datetime import date
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
-from sqlalchemy import create_engine, func, text
+from sqlalchemy import create_engine, func
 from sqlalchemy.orm import sessionmaker
 
 import config  # Load .env before reading DATABASE_URL.
 
-from models import Base, DimTempo, DimLocalidade, DimProduto, DimRevenda, FatoPreco
+from models import Base, DimTempo, DimLocalidade, DimProduto, DimRevenda, FatoPreco, PipelineRun
 
 DATABASE_URL = config.database_url()
 
@@ -56,7 +56,8 @@ def live():
 def ready():
     try:
         with SessionLocal() as session:
-            session.execute(text("SELECT 1"))
+            session.query(FatoPreco.id).limit(1).all()
+            session.query(PipelineRun.id).limit(1).all()
         return {"status": "ready"}
     except Exception:
         raise HTTPException(503, "Banco de dados indisponível")
@@ -152,6 +153,21 @@ def media_por_estado(produto: Optional[str] = None):
         ]
     finally:
         session.close()
+
+
+@app.get("/pipeline/status")
+def pipeline_status():
+    """Public operational summary, with no source URLs or credentials."""
+    with SessionLocal() as session:
+        run = session.query(PipelineRun).order_by(PipelineRun.id.desc()).first()
+        if run is None:
+            return {"status": "never_run", "last_success": None}
+        success = session.query(PipelineRun).filter_by(status="completed").order_by(PipelineRun.id.desc()).first()
+        return {"id": run.id, "status": run.status, "started_at": run.started_at,
+                "finished_at": run.finished_at, "last_success": success.finished_at if success else None,
+                "source_count": run.source_count, "rows_read": run.rows_read,
+                "rows_valid": run.rows_valid, "rows_inserted": run.rows_inserted,
+                "error_code": run.error_code}
 
 
 @app.get("/dashboard/metadata")

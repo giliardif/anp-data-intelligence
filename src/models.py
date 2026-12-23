@@ -7,7 +7,7 @@ Dimensões: DimTempo, DimLocalidade, DimProduto, DimRevenda
 """
 from datetime import date
 from sqlalchemy import (
-    Column, Integer, String, Float, Date, ForeignKey, UniqueConstraint
+    Column, Integer, String, Float, Date, ForeignKey, UniqueConstraint, DateTime
 )
 from sqlalchemy.orm import declarative_base, relationship
 
@@ -78,3 +78,17 @@ class FatoPreco(Base):
             name="uq_fato_preco"
         ),
     )
+
+
+class PipelineRun(Base):
+    __tablename__ = "pipeline_runs"
+
+    id = Column(Integer, primary_key=True)
+    status = Column(String(20), nullable=False)
+    started_at = Column(DateTime(timezone=True), nullable=False)
+    finished_at = Column(DateTime(timezone=True))
+    source_count = Column(Integer, nullable=False, default=0)
+    rows_read = Column(Integer, nullable=False, default=0)
+    rows_valid = Column(Integer, nullable=False, default=0)
+    rows_inserted = Column(Integer, nullable=False, default=0)
+    error_code = Column(String(80))

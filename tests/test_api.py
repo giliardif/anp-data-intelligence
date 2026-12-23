@@ -134,3 +134,40 @@ def test_dashboard_city_and_brand_filters_and_metadata(client):
     assert result['summary']['mean'] == pytest.approx(6.2)
     assert result['summary']['national'] == pytest.approx(6.2)
     assert all(r['city'] == 'Recife' and r['brand'] == 'Marca A' for r in result['records'])
+
+
+def test_pipeline_status_never_run_and_completed(client):
+    from datetime import datetime, timezone
+    from models import PipelineRun
+    assert client.get('/pipeline/status').json() == {'status': 'never_run', 'last_success': None}
+    with api.SessionLocal() as session:
+        session.add(PipelineRun(status='completed', started_at=datetime(2026, 12, 22, tzinfo=timezone.utc),
+            finished_at=datetime(2026, 12, 22, 10, tzinfo=timezone.utc), source_count=3,
+            rows_read=100, rows_valid=99, rows_inserted=98))
+        session.commit()
+    result = client.get('/pipeline/status').json()
+    assert result['status'] == 'completed'
+    assert result['rows_inserted'] == 98
+    assert result['last_success'] is not None
+    assert 'DATABASE_URL' not in str(result)
+
+
+def test_readiness_rejects_missing_pipeline_schema(client):
+    from models import PipelineRun
+    PipelineRun.__table__.drop(api.SessionLocal.kw['bind'])
+    assert client.get('/health/ready').status_code == 503
+
+
+def test_failed_run_preserves_last_success(client):
+    from datetime import datetime, timezone
+    from models import PipelineRun
+    moment = datetime(2026, 12, 22, tzinfo=timezone.utc)
+    with api.SessionLocal() as session:
+        session.add(PipelineRun(status='completed', started_at=moment, finished_at=moment))
+        session.flush()
+        session.add(PipelineRun(status='failed', started_at=moment, finished_at=moment, error_code='ValueError'))
+        session.commit()
+    response = client.get('/pipeline/status').json()
+    assert response['status'] == 'failed'
+    assert response['last_success'] is not None
+    assert response['error_code'] == 'ValueError'

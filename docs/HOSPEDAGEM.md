@@ -28,7 +28,7 @@ CORS já está preparado para as duas URLs estáveis da Vercel.
 O site permanece em demonstração identificada até concluir a integração.
 
 O processo da API usa requirements-api.txt, sem instalar Streamlit, pandas
-ou Parquet. O ETL usa requirements.txt separadamente. Não foi configurada
+ou Parquet. O ETL usa requirements-etl.txt separadamente. Não foi configurada
 coleta periódica nesta etapa; não executar agendamento em uma API free,
 pois ela pode suspender por inatividade. A escolha de execução da coleta
 será definida ao preparar a alimentação real do banco.
