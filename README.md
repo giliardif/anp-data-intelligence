@@ -1,34 +1,19 @@
 # ANP Pipeline — Preços de Combustíveis
 
-Projeto de Giliardi Freitas. Base recuperada do ZIP de 05/09/2026 e revisada em
-19/12/2026. O dashboard atual é Streamlit com **dados sintéticos de exemplo**.
-O frontend em **HTML/CSS/JavaScript já está implementado**, conforme o mockup aprovado.
-Veja [como executar e integrar o dashboard](docs/FRONTEND.md).
-Veja [a revisão técnica](docs/REVISAO.md) e [o mockup](docs/mockup-visao-geral.png).
-
-Pipeline de dados end-to-end (extração → transformação → carga → API)
-usando dados públicos da Série Histórica de Preços de Combustíveis e
-de GLP da ANP.
+Projeto de Giliardi Freitas. Dashboard HTML/CSS/JavaScript no estilo Power BI,
+com demonstração identificada e integração com FastAPI/PostgreSQL.
+Veja [o frontend](docs/FRONTEND.md), [o backend e a coleta real](docs/BACKEND.md)
+e [o plano de hospedagem](docs/HOSPEDAGEM.md).
 
 ## Arquitetura
 
-```
-CSV público (ANP)
-      │
-      ▼
-  extract.py       → baixa o CSV bruto para data/raw/
-      │
-      ▼
-  transform.py      → limpeza e padronização com pandas → data/processed/*.parquet
-      │
-      ▼
-  load.py            → carrega no modelo dimensional (Postgres, via SQLAlchemy)
-      │
-      ▼
-  api.py (FastAPI)   → expõe endpoints de consulta
-      │
-  pipeline.py         → orquestra tudo, com agendamento (APScheduler)
-```
+O pipeline identifica na página oficial da ANP o mês mais recente com arquivos
+publicados para gasolina/etanol, diesel/GNV e GLP. Baixa os CSVs por streaming,
+limpa em lotes e grava o modelo dimensional em uma transação. A API entrega
+os indicadores ao dashboard e expõe o histórico da última carga.
+
+A descoberta usa os arquivos **mensais publicados**, que podem estar defasados
+em relação à pesquisa semanal. Não presume que o mês corrente já está disponível.
 
 ## Modelo de dados (star schema)
 
@@ -51,23 +36,28 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-### 3. Pegar o link do CSV mais recente
-A ANP não expõe uma API estável — os links dos CSVs mudam a cada
-atualização semanal. Acesse:
-https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis
+### 3. Configurar a fonte
 
-Copie o link do arquivo mais recente e cole em `ANP_CSV_URL` no `.env`.
+Deixe `ANP_CSV_URL` vazio para descoberta automática dos três grupos na
+[página oficial](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis).
+Para importar somente um arquivo específico, configure essa variável com a URL do CSV.
 
-### 4. Rodar o pipeline manualmente
+### 4. Validar e executar
+
 ```bash
-cd src
-python pipeline.py
+python src/pipeline.py --dry-run  # baixa e valida, sem conectar ao banco
+python src/pipeline.py            # importa os três arquivos em uma transação
 ```
 
-### 5. Rodar com agendamento automático (semanal)
+### 5. Agendamento local opcional
+
 ```bash
-python pipeline.py --schedule
+python src/pipeline.py --schedule
 ```
+
+Mantém o processo ativo e executa segundas às 08h em America/Recife.
+Não instalar esse agendamento dentro da API free do Render; use execução
+independente. Nenhum recurso de agendamento pago foi provisionado.
 
 ### 6. Subir a API (a partir da raiz do projeto)
 ```bash
@@ -79,6 +69,8 @@ Acesse a documentação interativa em `http://localhost:8000/docs`
 
 | Endpoint | Descrição |
 |---|---|
+| `GET /pipeline/status` | Última execução, contagens e última carga concluída |
+| `GET /health/ready` | Valida a conexão e as tabelas essenciais |
 | `GET /produtos` | Lista produtos disponíveis |
 | `GET /precos?estado=PE&produto=Gasolina` | Lista preços com filtros |
 | `GET /precos?limit=100&offset=100` | Paginação com ordenação por data decrescente |
@@ -102,10 +94,9 @@ o banco real, execute a API e acesse `/app/`: a integração usa os endpoints ag
 
 ## Próximos passos
 
-- Publicar o dashboard estático para o portfólio.
-- Validar a versão conectada com o PostgreSQL do ambiente de homologação.
-- Comparar esta base com a versão da VPS antes de qualquer implantação.
-- Configurar implantação e agendamento de coleta; o workflow de CI incluído só executa testes.
+- Acompanhar as cotas de armazenamento, processamento e tráfego do Neon Free.
+- Definir a execução independente do ETL e o acionamento administrativo pelo painel.
+  O backend desta etapa expõe consulta de status; ainda não possui endpoint de execução.
 
 ## Verificações da interface
 

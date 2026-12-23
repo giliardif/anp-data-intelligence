@@ -1,138 +1,79 @@
-"""
-Carga: lê o parquet tratado e popula o modelo dimensional
-(dimensões + fato) no Postgres, evitando duplicar dimensões
-já existentes (upsert simples via get_or_create).
-"""
+"""Batch dimensional load. The caller owns the transaction."""
 import logging
-import os
 from pathlib import Path
 
-import config  # Load .env before reading DATABASE_URL.
-
+import config
 import pandas as pd
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from models import Base, DimTempo, DimLocalidade, DimProduto, DimRevenda, FatoPreco
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
-DATABASE_URL = config.database_url()
 
 
 def get_engine():
-    return create_engine(DATABASE_URL)
+    return create_engine(config.database_url(), pool_pre_ping=True)
 
 
 def init_db(engine):
     Base.metadata.create_all(engine)
-    logger.info("Schema criado/verificado no banco.")
 
 
-def get_or_create_tempo(session: Session, data) -> DimTempo:
-    obj = session.query(DimTempo).filter_by(data=data.date()).first()
-    if obj:
-        return obj
-    obj = DimTempo(
-        data=data.date(),
-        ano=data.year,
-        mes=data.month,
-        semana_do_ano=data.isocalendar()[1],
-        dia_da_semana=data.weekday(),
-    )
-    session.add(obj)
-    session.flush()
-    return obj
-
-
-def get_or_create_localidade(session: Session, regiao, estado, municipio) -> DimLocalidade:
-    obj = session.query(DimLocalidade).filter_by(estado=estado, municipio=municipio).first()
-    if obj:
-        return obj
-    obj = DimLocalidade(regiao=regiao, estado=estado, municipio=municipio)
-    session.add(obj)
-    session.flush()
-    return obj
-
-
-def get_or_create_produto(session: Session, nome) -> DimProduto:
-    obj = session.query(DimProduto).filter_by(nome=nome).first()
-    if obj:
-        return obj
-    obj = DimProduto(nome=nome)
-    session.add(obj)
-    session.flush()
-    return obj
-
-
-def get_or_create_revenda(session: Session, cnpj, razao_social, bandeira) -> DimRevenda:
-    obj = session.query(DimRevenda).filter_by(cnpj=cnpj).first()
-    if obj:
-        return obj
-    obj = DimRevenda(cnpj=cnpj, razao_social=razao_social, bandeira=bandeira)
-    session.add(obj)
-    session.flush()
-    return obj
+def _insert(session, model, values):
+    if not values:
+        return 0
+    dialect = session.bind.dialect.name
+    factory = {'postgresql': pg_insert, 'sqlite': sqlite_insert}.get(dialect)
+    if factory is None:
+        raise ValueError('Carga suportada somente em PostgreSQL e SQLite (testes).')
+    result = session.execute(factory(model.__table__).on_conflict_do_nothing().execution_options(preserve_rowcount=True), values)
+    return result.rowcount
 
 
 def load_dataframe(df: pd.DataFrame, session: Session) -> int:
-    inseridos = 0
-    for _, row in df.iterrows():
-        tempo = get_or_create_tempo(session, row["data_coleta"])
-        localidade = get_or_create_localidade(
-            session, row.get("regiao", ""), row["estado"], row["municipio"]
-        )
-        produto = get_or_create_produto(session, row["produto"])
-        revenda = get_or_create_revenda(
-            session, row.get("cnpj", ""), row.get("razao_social", ""), row.get("bandeira")
-        )
-
-        existe = (
-            session.query(FatoPreco)
-            .filter_by(
-                tempo_id=tempo.id,
-                localidade_id=localidade.id,
-                produto_id=produto.id,
-                revenda_id=revenda.id,
-            )
-            .first()
-        )
-        if existe:
-            continue
-
-        fato = FatoPreco(
-            tempo_id=tempo.id,
-            localidade_id=localidade.id,
-            produto_id=produto.id,
-            revenda_id=revenda.id,
-            preco_venda=row["preco_venda"],
-            preco_compra=row.get("preco_compra"),
-            unidade_medida=row.get("unidade_medida"),
-        )
-        session.add(fato)
-        inseridos += 1
-
-    session.commit()
-    logger.info(f"{inseridos} novos registros de preço inseridos.")
-    return inseridos
+    """Idempotent even across chunks; database constraints arbitrate duplicates."""
+    if df.empty:
+        return 0
+    rows = df.astype(object).where(pd.notna(df), None).to_dict('records')
+    times, places, products, stations = {}, {}, {}, {}
+    for row in rows:
+        day = row['data_coleta'].date()
+        times[day] = dict(data=day, ano=day.year, mes=day.month,
+                         semana_do_ano=day.isocalendar()[1], dia_da_semana=day.weekday())
+        key = (row['estado'], row['municipio'])
+        places[key] = dict(estado=key[0], municipio=key[1], regiao=row.get('regiao') or '')
+        products[row['produto']] = dict(nome=row['produto'])
+        stations[row['cnpj']] = dict(cnpj=row['cnpj'], razao_social=row['razao_social'], bandeira=row.get('bandeira'))
+    for model, values in ((DimTempo, times), (DimLocalidade, places), (DimProduto, products), (DimRevenda, stations)):
+        _insert(session, model, list(values.values()))
+    times = {r.data: r.id for r in session.execute(select(DimTempo.id, DimTempo.data))}
+    places = {(r.estado, r.municipio): r.id for r in session.execute(select(DimLocalidade.id, DimLocalidade.estado, DimLocalidade.municipio))}
+    products = {r.nome: r.id for r in session.execute(select(DimProduto.id, DimProduto.nome))}
+    stations = {r.cnpj: r.id for r in session.execute(select(DimRevenda.id, DimRevenda.cnpj))}
+    facts = [dict(tempo_id=times[r['data_coleta'].date()], localidade_id=places[(r['estado'], r['municipio'])],
+                  produto_id=products[r['produto']], revenda_id=stations[r['cnpj']],
+                  preco_venda=r['preco_venda'], preco_compra=r.get('preco_compra'),
+                  unidade_medida=r.get('unidade_medida')) for r in rows]
+    inserted = _insert(session, FatoPreco, facts)
+    logger.info('%s novas observações de %s linhas tratadas', inserted, len(rows))
+    return inserted
 
 
 def run(parquet_path: Path):
     engine = get_engine()
-    init_db(engine)
-    Session = sessionmaker(bind=engine)
-    session = Session()
-
-    df = pd.read_parquet(parquet_path)
     try:
-        load_dataframe(df, session)
+        init_db(engine)
+        with Session(engine) as session, session.begin():
+            return load_dataframe(pd.read_parquet(parquet_path), session)
     finally:
-        session.close()
+        engine.dispose()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     import sys
-    if len(sys.argv) < 2:
-        raise SystemExit("Uso: python load.py <caminho_para_parquet_tratado>")
+    if len(sys.argv) != 2:
+        raise SystemExit('Uso: python src/load.py <parquet>')
     run(Path(sys.argv[1]))
