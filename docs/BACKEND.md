@@ -55,7 +55,7 @@ alterações futuras de colunas exigem migração.
 
 Não existe endpoint público para disparar a carga. A execução administrativa
 pelo painel e a configuração de um executor independente ficam para a
-integração com a infraestrutura. Não executar tarefas longas em background
+integração com a infraestrutura (Neon Free para o PostgreSQL, API no Render Free). Não executar tarefas longas em background
 dentro de uma requisição da API free.
 
 ## Validação desta etapa
@@ -66,5 +66,5 @@ dentro de uma requisição da API free.
   linhas lidas e válidas no modo de validação sem banco.
 - Carga integral em SQLite de validação: 90.998 observações inseridas e
   consulta HTTP do dashboard com retorno 200, incluindo filtro de Pernambuco.
-- A verificação em SQLite não substitui a homologação com PostgreSQL no Render.
+- A verificação em SQLite não substitui a homologação com PostgreSQL no Neon.
 - Nenhum banco, serviço ou agendamento pago é criado por esses comandos.

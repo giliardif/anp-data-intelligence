@@ -94,7 +94,7 @@ o banco real, execute a API e acesse `/app/`: a integração usa os endpoints ag
 
 ## Próximos passos
 
-- Definir o PostgreSQL no Render e validar a carga nesse ambiente.
+- Criar o PostgreSQL no Neon Free e validar a carga nesse ambiente.
 - Publicar a API e configurar sua URL exata no frontend da Vercel.
 - Definir a execução independente do ETL e o acionamento administrativo pelo painel.
   O backend desta etapa expõe consulta de status; ainda não possui endpoint de execução.
