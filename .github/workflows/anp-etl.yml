@@ -1,0 +1,37 @@
+name: Coleta ANP
+
+on:
+  schedule:
+    # Segundas, 08:17 no horário de Recife; a fonte mensal pode ainda não ter mudado.
+    - cron: '17 8 * * 1'
+      timezone: America/Recife
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anp-etl
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências da coleta
+        run: python -m pip install -r requirements-etl.txt
+      - name: Importar último mês completo publicado
+        env:
+          DATABASE_URL: ${{ secrets.ANP_ETL_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Configure ANP_ETL_DATABASE_URL nos segredos do repositório."
+            exit 1
+          fi
+          python src/pipeline.py
